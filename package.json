@@ -1,0 +1,9 @@
+{
+  "name": "plotpress-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Local-first publication-grade chart & data narrative engine with 6 studio aesthetic systems (Five-Color Guofeng v2.5, FT/Economist, Nature Academic, Swiss Grid).",
+  "scripts": {
+    "test": "node --test tests/engine.test.js"
+  }
+}

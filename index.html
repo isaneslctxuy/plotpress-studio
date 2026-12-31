@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlotPress Studio (墨谱) — Publication-Grade Chart &amp; Data Narrative Engine</title>
+  <meta name="description" content="Turn raw CSV, TSV, or JSON into publication-ready vector charts in 30 seconds. 6 studio-calibrated systems: Five-Color Guofeng Mineral Ink-Wash, Financial Times/Economist, Nature Academic, and Swiss Grid. 100% local offline in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-seal">墨谱</span>
+      <div>
+        <div class="brand-name">PlotPress Studio</div>
+        <div class="brand-sub">Local-First Publication Chart Engine · Zero Cloud Uploads</div>
+      </div>
+    </div>
+    <div class="preset-bar" id="presetBar"></div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btnLicense">Activate Key</button>
+      <a class="btn btn-accent" id="btnUpgrade" href="https://www.creem.io/product/prod_4UiHzJjSA6nPug7ay5IAEQ" target="_blank" rel="noopener">Unlock Pro · $29</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Inspector: Data + Chart Type + Aesthetic System -->
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-hd">
+          <span>1. Aesthetic System</span>
+          <span class="tag-pill">6 CALIBRATED</span>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd">
+          <span>2. Chart Engine</span>
+          <span class="tag-pill">5 VECTOR TYPES</span>
+        </div>
+        <div class="chart-type-grid" id="chartTypeGrid">
+          <button class="type-btn active" data-type="line_area">Line + Band</button>
+          <button class="type-btn" data-type="dumbbell">Dumbbell</button>
+          <button class="type-btn" data-type="ranked_bar">Ranked Bar</button>
+          <button class="type-btn" data-type="grouped_bar">Grouped Bar</button>
+          <button class="type-btn" data-type="slope">Slopegraph</button>
+        </div>
+        <div class="row-2" style="margin-top:12px;">
+          <label class="field">
+            <span>Canvas Ratio</span>
+            <select id="selRatio">
+              <option value="16:9">16:9 Presentation</option>
+              <option value="4:3">4:3 Journal / Report</option>
+              <option value="3:4">3:4 Editorial Card</option>
+              <option value="1:1">1:1 Square</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Guofeng Seal (2字)</span>
+            <input id="inpSeal" type="text" maxlength="2" value="墨谱" />
+          </label>
+        </div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="chkRefBand" checked /> Mean ±1σ Reference Band</label>
+          <label class="chk"><input type="checkbox" id="chkTrendline" checked /> OLS Regression Trendline (R²)</label>
+          <label class="chk"><input type="checkbox" id="chkLabels" checked /> Direct Data &amp; Delta Labels</label>
+          <label class="chk"><input type="checkbox" id="chkSortBars" checked /> Auto-Sort Ranked Bars</label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd">
+          <span>3. Editorial Copy</span>
+        </div>
+        <label class="field"><span>Kicker / Eyebrow</span><input id="inpKicker" type="text" /></label>
+        <label class="field"><span>Headline Title</span><input id="inpTitle" type="text" /></label>
+        <label class="field"><span>Subtitle</span><input id="inpSubtitle" type="text" /></label>
+        <label class="field"><span>Source Footnote</span><input id="inpSource" type="text" /></label>
+        <div class="row-2">
+          <label class="field"><span>Unit Prefix</span><input id="inpPrefix" type="text" placeholder="$" /></label>
+          <label class="field"><span>Unit Suffix</span><input id="inpSuffix" type="text" placeholder="%" /></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd">
+          <span>4. Data (CSV / TSV / JSON)</span>
+          <label class="upload-link">
+            Drop or Upload
+            <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.json" hidden />
+          </label>
+        </div>
+        <textarea id="txtData" rows="8" spellcheck="false"></textarea>
+        <div class="data-hint">Col 1 = Categories · Col 2..N = Numeric Series · 100% local in browser RAM</div>
+      </section>
+    </aside>
+
+    <!-- Right Stage: Live Vector Canvas + Stats Strip + Export Deck -->
+    <section class="stage-wrap">
+      <div class="stats-strip" id="statsStrip">
+        <span>Waiting for data...</span>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <div class="svg-frame" id="svgHost"></div>
+      </div>
+
+      <div class="export-deck">
+        <div class="export-left">
+          <button class="btn btn-ink" id="btnExportPngFree">Download PNG (Standard · Free)</button>
+          <button class="btn btn-accent" id="btnExportPng4k">300DPI 4K PNG <span class="pro-tag">PRO</span></button>
+          <button class="btn btn-outline" id="btnExportSvg">Editable Vector SVG <span class="pro-tag">PRO</span></button>
+          <button class="btn btn-outline" id="btnCopyLatex">Copy LaTeX Figure <span class="pro-tag">PRO</span></button>
+        </div>
+        <div class="export-status" id="exportStatus">100% Offline · Vector Collision-Avoidance Active</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- License Activation Modal -->
+  <div class="modal-backdrop" id="licenseModal" hidden>
+    <div class="modal-card">
+      <div class="modal-hd">
+        <h3>Unlock PlotPress Studio Pro ($29 One-Time)</h3>
+        <button class="modal-close" id="btnCloseModal">×</button>
+      </div>
+      <p class="modal-desc">
+        Remove the subtle corner mark, export crisp <strong>300DPI 4K PNG</strong> and <strong>100% editable vector SVG</strong> (ready for Figma, Illustrator, Keynote &amp; LaTeX), and unlock custom seal stamps forever. Zero subscriptions.
+      </p>
+      <label class="field">
+        <span>Creem License Key</span>
+        <input type="text" id="inpLicenseKey" placeholder="Paste your Creem license key..." />
+      </label>
+      <div class="modal-msg" id="licenseMsg"></div>
+      <div class="modal-actions">
+        <a class="btn btn-accent" href="https://www.creem.io/product/prod_4UiHzJjSA6nPug7ay5IAEQ" target="_blank" rel="noopener">Buy Lifetime Pro ($29) ↗</a>
+        <button class="btn btn-ink" id="btnVerifyKey">Verify &amp; Activate</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
